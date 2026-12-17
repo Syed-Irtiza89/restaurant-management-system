@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   ShoppingCart, UtensilsCrossed, Calendar, Search, ShieldCheck,
   Plus, Minus, Trash2, X, CheckCircle2, Clock, Package, Settings,
-  LogOut, LayoutDashboard, ChefHat, Table as TableIcon
+  LogOut, LayoutDashboard, ChefHat, Table as TableIcon, Printer
 } from 'lucide-react';
 
 const API_BASE = '/api';
@@ -29,6 +29,7 @@ export default function App() {
     notes: ''
   });
   const [placedOrder, setPlacedOrder] = useState(null);
+  const [slipOrder, setSlipOrder] = useState(null);
 
   // Reservation
   const [resForm, setResForm] = useState({
@@ -263,6 +264,13 @@ export default function App() {
       setSettings(updated);
       alert('Settings saved!');
     }
+  }
+
+  function printSlip(order) {
+    setSlipOrder(order);
+    setTimeout(() => {
+      window.print();
+    }, 100);
   }
 
   const filteredMenu = menuItems.filter(item => {
@@ -591,19 +599,24 @@ export default function App() {
                           <td>{sym} {o.total}</td>
                           <td><span className="badge badge-info">{o.status}</span></td>
                           <td>
-                            <select
-                              className="form-control"
-                              style={{ padding: '5px 8px', width: 'auto' }}
-                              value={o.status}
-                              onChange={e => updateOrderStatus(o.id, e.target.value)}
-                            >
-                              <option value="pending">Pending</option>
-                              <option value="confirmed">Confirmed</option>
-                              <option value="preparing">Preparing</option>
-                              <option value="ready">Ready</option>
-                              <option value="completed">Completed</option>
-                              <option value="cancelled">Cancelled</option>
-                            </select>
+                            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                              <select
+                                className="form-control"
+                                style={{ padding: '5px 8px', width: 'auto' }}
+                                value={o.status}
+                                onChange={e => updateOrderStatus(o.id, e.target.value)}
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="confirmed">Confirmed</option>
+                                <option value="preparing">Preparing</option>
+                                <option value="ready">Ready</option>
+                                <option value="completed">Completed</option>
+                                <option value="cancelled">Cancelled</option>
+                              </select>
+                              <button className="btn btn-outline btn-sm" onClick={() => printSlip(o)} title="Print Slip">
+                                <Printer size={14} />
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -770,9 +783,14 @@ export default function App() {
                   <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
                     Use this number in "Track Order" to see live kitchen updates.
                   </p>
-                  <button className="btn btn-primary" style={{ marginTop: '20px' }} onClick={() => { setCartOpen(false); setTrackNumber(placedOrder.order_number); setView('track'); }}>
-                    Track Order Now
-                  </button>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '20px' }}>
+                    <button className="btn btn-outline" onClick={() => printSlip(placedOrder)}>
+                      <Printer size={16} /> Print Slip
+                    </button>
+                    <button className="btn btn-primary" onClick={() => { setCartOpen(false); setTrackNumber(placedOrder.order_number); setView('track'); }}>
+                      Track Order
+                    </button>
+                  </div>
                 </div>
               ) : cart.length === 0 ? (
                 <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginTop: '40px' }}>Your cart is empty.</p>
@@ -850,6 +868,55 @@ export default function App() {
                 </button>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* PRINTABLE THERMAL SLIP */}
+      {slipOrder && (
+        <div className="printable-slip">
+          <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '8px', marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '16px', margin: 0 }}>{settings.restaurant_name || 'RESTAURANT RECEIPT'}</h2>
+            <div style={{ fontSize: '11px', marginTop: '4px' }}>Order #: {slipOrder.order_number}</div>
+            <div style={{ fontSize: '11px' }}>{new Date(slipOrder.created_at || Date.now()).toLocaleString()}</div>
+          </div>
+          <div style={{ marginBottom: '8px', fontSize: '11px' }}>
+            <div><strong>Customer:</strong> {slipOrder.customer_name}</div>
+            <div><strong>Phone:</strong> {slipOrder.customer_phone}</div>
+            <div><strong>Type:</strong> {slipOrder.order_type?.replace('_', ' ').toUpperCase()}</div>
+            {slipOrder.table_number && <div><strong>Table:</strong> {slipOrder.table_number}</div>}
+            {slipOrder.delivery_address && <div><strong>Address:</strong> {slipOrder.delivery_address}</div>}
+          </div>
+          <div style={{ borderTop: '1px dashed #000', borderBottom: '1px dashed #000', padding: '6px 0', marginBottom: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', marginBottom: '4px' }}>
+              <span>Item</span>
+              <span>Amount</span>
+            </div>
+            {(slipOrder.items || []).map((item, idx) => (
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3px' }}>
+                <span>{item.quantity}x {item.item_name}</span>
+                <span>{sym} {item.total_price}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: '11px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>Subtotal:</span><span>{sym} {slipOrder.subtotal}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span>Tax:</span><span>{sym} {slipOrder.tax}</span>
+            </div>
+            {slipOrder.delivery_fee > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Delivery:</span><span>{sym} {slipOrder.delivery_fee}</span>
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '13px', marginTop: '4px', borderTop: '1px dashed #000', paddingTop: '4px' }}>
+              <span>TOTAL:</span><span>{sym} {slipOrder.total}</span>
+            </div>
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '11px' }}>
+            Thank you for dining with us!
           </div>
         </div>
       )}
