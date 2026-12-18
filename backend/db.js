@@ -113,9 +113,9 @@ function seedData() {
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
   if (userCount > 0) return;
 
-  // 1. Settings (Restaurant Name and Logo intentionally left blank/placeholder as requested)
+  // 1. Settings (Restaurant Name set to Majdolin, Logo left blank/configurable)
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-  insertSetting.run('restaurant_name', '');
+  insertSetting.run('restaurant_name', 'Majdolin');
   insertSetting.run('restaurant_logo', '');
   insertSetting.run('currency', 'PKR');
   insertSetting.run('currency_symbol', 'Rs.');
