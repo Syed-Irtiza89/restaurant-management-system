@@ -12,7 +12,7 @@ const LOCATIONS = [
     id: 'soho',
     name: 'Soho',
     tagline: 'The original hole-in-the-wall kababi',
-    description: 'Intimate counter seating and open-fire mangal grills inspired by the bustling backstreet kababis of Tehran. Designed for sharing mazeh and smoky charcoal skewers elbow-to-elbow.',
+    description: 'Intimate counter seating and open-fire mangal grills inspired by the bustling hole-in-the-wall kababis of Tehran. Hosts groups of up to 18 guests, with full private hires available.',
     address: '27 Romilly St, Soho, W1D 5AL',
     hours: 'Mon–Sun: 12:00 PM – 11:00 PM',
     award: 'Michelin Bib Gourmand',
@@ -22,7 +22,7 @@ const LOCATIONS = [
     id: 'borough',
     name: 'Borough',
     tagline: 'A Qajari-inspired Persian townhouse',
-    description: 'Set across two floors near Borough Market, echoing the rustic townhouses of the Alborz mountain foothills with clay walls, hand-woven textiles, and an open tandoor.',
+    description: 'Set across two floors near Borough Market, echoing a Qajari-inspired townhouse in the foothills of the Alborz mountains. Hosts groups up to 54 guests including semi-exclusive first floor hire.',
     address: '1 Bedale St, London SE1 9AL',
     hours: 'Mon–Sun: 12:00 PM – 11:30 PM',
     award: 'Michelin Bib Gourmand',
@@ -32,10 +32,10 @@ const LOCATIONS = [
     id: 'mayfair',
     name: 'Mayfair',
     tagline: 'A family villa on the Caspian Coast',
-    description: 'Inspired by warm summer villas along the Caspian Sea, featuring lush courtyard greenery, a private downstairs dining room, and celebratory sharing feasts.',
+    description: 'Inspired by a family villa on the Caspian Coast, featuring our downstairs Private Dining Room for 8 (with TV, PS5 & Samarkand menu) and upstairs semi-private dining for 14.',
     address: '80 Duke St, Mayfair, W1K 6JG',
     hours: 'Tue–Sun: 12:00 PM – 11:30 PM',
-    award: 'Private Dining & Bar',
+    award: 'Private Dining & Samarkand Menu',
     image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=1200&q=85'
   },
   {
@@ -556,29 +556,29 @@ export default function App() {
 
               <div className="private-grid">
                 <div className="private-card">
-                  <h3>The Downstairs Room</h3>
+                  <h3>Mayfair — Downstairs Room</h3>
                   <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
-                    Seats up to 8 guests in complete privacy with dedicated service, curated set feasts, and bespoke hospitality.
+                    Seats up to 8 guests in complete privacy featuring TV &amp; PlayStation 5, our premium Samarkand menu, cocktail fountains, and Magnum wines (16+ only).
                   </p>
-                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 8, notes: 'Private Downstairs Room Enquiry' })); setView('reserve'); }}>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 8, notes: 'Mayfair Private Downstairs Room Enquiry' })); setView('reserve'); }}>
                     Enquire Now
                   </button>
                 </div>
                 <div className="private-card">
-                  <h3>Upstairs Semi-Private</h3>
+                  <h3>Mayfair — Upstairs Semi-Private</h3>
                   <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
-                    Accommodates up to 14 guests overlooking the kitchen energy, ideal for birthdays and corporate dinners.
+                    Accommodates up to 14 seated guests in the main dining room with natural light and Duke Street views (wheelchair accessible).
                   </p>
-                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 14, notes: 'Upstairs Semi-Private Enquiry' })); setView('reserve'); }}>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 14, notes: 'Mayfair Upstairs Semi-Private Enquiry' })); setView('reserve'); }}>
                     Enquire Now
                   </button>
                 </div>
                 <div className="private-card">
-                  <h3>Group Set Feasts</h3>
+                  <h3>Borough &amp; Soho Group Feasts</h3>
                   <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
-                    Abundant platters of mazeh, charcoal kababs, saffron rice, and Persian sweets designed for large tables.
+                    Host up to 18 guests at Soho or up to 54 guests at Borough (semi-exclusive first floor) with abundant set feasts around the sofreh.
                   </p>
-                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 6, notes: 'Group Set Feast' })); setView('reserve'); }}>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 12, notes: 'Borough / Soho Group Set Feast' })); setView('reserve'); }}>
                     Book Group Table
                   </button>
                 </div>
