@@ -175,14 +175,20 @@ input, select, textarea {
   overflow: hidden;
 }
 
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(to bottom, rgba(22, 20, 18, 0.55), rgba(22, 20, 18, 0.85)),
-    url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=85');
-  background-size: cover;
-  background-position: center;
-  transform: scale(1.02);
+  background: linear-gradient(to bottom, rgba(22, 20, 18, 0.45), rgba(22, 20, 18, 0.85));
+  z-index: 1;
 }
 
 .hero-inner {

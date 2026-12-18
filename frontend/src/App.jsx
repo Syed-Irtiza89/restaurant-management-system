@@ -365,12 +365,23 @@ export default function App() {
       {/* MAIN HOMEPAGE (BERENJAK FULL REPLICATION) */}
       {view === 'menu' && (
         <>
-          {/* 1. Full-Bleed Editorial Hero */}
+          {/* 1. Full-Bleed Editorial Hero with Looping Intro Video */}
           <section className="hero-editorial">
+            <video
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=85"
+            >
+              <source src="https://assets.mixkit.co/videos/preview/mixkit-grilling-meat-on-a-charcoal-barbecue-42874-large.mp4" type="video/mp4" />
+              <source src="https://assets.mixkit.co/videos/preview/mixkit-flames-of-a-barbecue-grill-42875-large.mp4" type="video/mp4" />
+            </video>
             <div className="hero-bg" />
             <div className="container">
               <div className="hero-inner">
-                <span className="hero-eyebrow">Charcoal Kababi &amp; Persian Kitchen</span>
+                <span className="hero-eyebrow">Berenjak • Persian Kababi</span>
                 <h1>Around the sofreh, cooked over open charcoal.</h1>
                 <p>
                   Inspired by the bustling hole-in-the-wall kababis of Tehran and warm family townhouses—serving hand-minced koobideh, smoky mazeh, and freshly baked bread meant to be shared elbow-to-elbow.
