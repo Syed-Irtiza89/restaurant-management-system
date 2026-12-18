@@ -53,7 +53,7 @@ const LOCATIONS = [
 export default function App() {
   const [view, setView] = useState('menu'); // 'menu' | 'reserve' | 'track' | 'admin'
   const [activeLoc, setActiveLoc] = useState(LOCATIONS[0]);
-  const [settings, setSettings] = useState({ restaurant_name: 'Majdolin', restaurant_logo: '/logo.jpg', currency_symbol: 'Rs.', tax_rate: '0.08', delivery_fee: '150' });
+  const [settings, setSettings] = useState({ restaurant_name: 'Berenjak', restaurant_logo: '', currency_symbol: '£', tax_rate: '0.10', delivery_fee: '4.50' });
   const [categories, setCategories] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [tables, setTables] = useState([]);
@@ -330,8 +330,8 @@ export default function App() {
     return matchesCat && matchesSearch;
   });
 
-  const sym = settings.currency_symbol || 'Rs.';
-  const brandTitle = settings.restaurant_name || 'Majdolin';
+  const sym = settings.currency_symbol || '£';
+  const brandTitle = settings.restaurant_name || 'Berenjak';
 
   return (
     <div>
@@ -341,9 +341,7 @@ export default function App() {
           <div className="brand-slot" onClick={() => setView('menu')} style={{ cursor: 'pointer' }}>
             {settings.restaurant_logo ? (
               <img src={settings.restaurant_logo} alt={brandTitle} className="brand-logo-img" />
-            ) : (
-              <div className="logo-placeholder">LOGO</div>
-            )}
+            ) : null}
             <span className="brand-name">{brandTitle}</span>
           </div>
 
@@ -450,13 +448,13 @@ export default function App() {
             <div className="container">
               <div className="story-grid">
                 <div>
-                  <span className="section-eyebrow">The Story</span>
-                  <h2 className="section-title">Family recipes, open fire &amp; timeless hospitality.</h2>
+                  <span className="section-eyebrow">The Story of Berenjak</span>
+                  <h2 className="section-title">Named for a golden toasted rice snack, born in Tehran’s kababis.</h2>
                   <p style={{ color: 'var(--text-muted)', marginBottom: '16px', fontSize: '1.02rem' }}>
-                    Born from childhood memories of family gatherings, glowing charcoal braziers, and the aroma of saffron and charred tomato—our kitchen reimagines traditional Persian comfort food through a modern lens.
+                    Founded by Kian Samyani and inspired by childhood memories of family trips to Iran, Berenjak takes its name from the crunchy toasted rice snack made by Kian’s aunt, Khaleh Nahid.
                   </p>
                   <p style={{ color: 'var(--text-muted)', marginBottom: '26px', fontSize: '1.02rem' }}>
-                    Every dish is prepared to be placed at the centre of the <em>sofreh</em>: smoky Kashk e Bademjoon, crispy tahdig, hand-skewered kababs, and slow-simmered khoresht served with warm tandoor-baked flatbreads.
+                    Every dish is crafted to sit at the centre of the <em>sofreh</em>: smoky Kashk e Bademjoon, crispy tahdig, hand-minced charcoal kababs, and slow-simmered khoresht served with warm taftoon bread.
                   </p>
                   <button className="btn btn-outline" onClick={() => setView('reserve')}>
                     Reserve Your Sofreh

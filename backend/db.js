@@ -113,15 +113,15 @@ function seedData() {
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
   if (userCount > 0) return;
 
-  // 1. Settings (Restaurant Name set to Majdolin, Logo set to /logo.jpg)
+  // 1. Settings (Berenjak branding)
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-  insertSetting.run('restaurant_name', 'Majdolin');
-  insertSetting.run('restaurant_logo', '/logo.jpg');
-  insertSetting.run('currency', 'PKR');
-  insertSetting.run('currency_symbol', 'Rs.');
-  insertSetting.run('tax_rate', '0.08');
-  insertSetting.run('delivery_fee', '150');
-  insertSetting.run('opening_hours', '11:00 AM - 11:30 PM');
+  insertSetting.run('restaurant_name', 'Berenjak');
+  insertSetting.run('restaurant_logo', '');
+  insertSetting.run('currency', 'GBP');
+  insertSetting.run('currency_symbol', '£');
+  insertSetting.run('tax_rate', '0.10');
+  insertSetting.run('delivery_fee', '4.50');
+  insertSetting.run('opening_hours', '12:00 PM - 11:30 PM');
 
   // 2. Users (Admin, Staff, Customer)
   const adminHash = bcrypt.hashSync('admin123', 10);
@@ -129,35 +129,37 @@ function seedData() {
   const customerHash = bcrypt.hashSync('customer123', 10);
 
   const insertUser = db.prepare('INSERT INTO users (name, email, password_hash, role, phone) VALUES (?, ?, ?, ?, ?)');
-  insertUser.run('Admin Manager', 'admin@restaurant.local', adminHash, 'admin', '0300-1112233');
-  insertUser.run('Kitchen Staff', 'staff@restaurant.local', staffHash, 'staff', '0300-4445566');
-  insertUser.run('Ali Raza', 'ali@example.com', customerHash, 'customer', '0321-9876543');
+  insertUser.run('Admin Manager', 'admin@restaurant.local', adminHash, 'admin', '+44 20 7946 0100');
+  insertUser.run('Kitchen Staff', 'staff@restaurant.local', staffHash, 'staff', '+44 20 7946 0101');
+  insertUser.run('Kian Guest', 'guest@example.com', customerHash, 'customer', '+44 7700 900123');
 
-  // 3. Categories
+  // 3. Categories (Authentic Berenjak Menu Sections)
   const insertCategory = db.prepare('INSERT INTO categories (name, description, sort_order) VALUES (?, ?, ?)');
-  const catStarters = insertCategory.run('Starters & Appetizers', 'Crispy bites and warm soups to begin your meal', 1).lastInsertRowid;
-  const catMains = insertCategory.run('Main Course', 'Signature curries, grills, and chef specials', 2).lastInsertRowid;
-  const catBurgers = insertCategory.run('Burgers & Wraps', 'Handcrafted gourmet burgers and loaded wraps', 3).lastInsertRowid;
-  const catSides = insertCategory.run('Sides & Breads', 'Freshly baked naan, fries, and salads', 4).lastInsertRowid;
-  const catDesserts = insertCategory.run('Desserts', 'Sweet treats to finish on a high note', 5).lastInsertRowid;
-  const catDrinks = insertCategory.run('Beverages', 'Refreshing shakes, mocktails, and hot drinks', 6).lastInsertRowid;
+  const catMazeh = insertCategory.run('Mazeh & Dips', 'Traditional Iranian small plates, smoked dips, and warm breads', 1).lastInsertRowid;
+  const catKababs = insertCategory.run('Charcoal Kababs', 'Hand-skewered meats grilled over glowing oak charcoal', 2).lastInsertRowid;
+  const catKhoresht = insertCategory.run('Khoresht & Feasts', 'Slow-simmered Persian stews and house specials', 3).lastInsertRowid;
+  const catSides = insertCategory.run('Rice & Sides', 'Saffron steamed rice, crispy tahdig, and fresh herb salads', 4).lastInsertRowid;
+  const catDesserts = insertCategory.run('Desserts', 'Sweet Persian pastries, saffron ice cream, and baklava', 5).lastInsertRowid;
+  const catDrinks = insertCategory.run('Drinks & Cocktails', 'Signature cocktails, sharbat, and traditional Persian tea', 6).lastInsertRowid;
 
-  // 4. Menu Items
+  // 4. Menu Items (Authentic Berenjak Dishes)
   const insertItem = db.prepare(`
     INSERT INTO menu_items (category_id, name, description, price, image_url, is_available, is_featured, prep_time_mins)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  insertItem.run(catStarters, 'Crispy Dynamite Prawns', 'Tempura battered prawns tossed in spicy creamy dynamite sauce', 950, 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80', 1, 1, 15);
-  insertItem.run(catStarters, 'Loaded Cheese Fries', 'Golden fries topped with melted cheddar, jalapenos, and ranch', 550, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&q=80', 1, 0, 10);
-  insertItem.run(catMains, 'Chicken Karahi (Half)', 'Traditional wok-cooked chicken with tomatoes, ginger, and green chilies', 1450, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80', 1, 1, 25);
-  insertItem.run(catMains, 'Charcoal Malai Boti Platter', 'Creamy marinated boneless chicken grilled over charcoal with mint chutney', 1250, 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&q=80', 1, 1, 20);
-  insertItem.run(catMains, 'Grilled Alfredo Pasta', 'Fettuccine in rich parmesan cream sauce with herb-grilled chicken', 1150, 'https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=600&q=80', 1, 0, 20);
-  insertItem.run(catBurgers, 'Double Smash Beef Burger', 'Two seared beef patties, aged cheddar, caramelized onions, house sauce', 980, 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80', 1, 1, 15);
-  insertItem.run(catBurgers, 'Crispy Zinger Wrap', 'Crunchy spiced chicken fillet, lettuce, garlic mayo in tortilla wrap', 650, 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&q=80', 1, 0, 12);
-  insertItem.run(catSides, 'Garlic Butter Naan', 'Tandoor-baked flatbread brushed with roasted garlic butter', 150, 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80', 1, 0, 8);
-  insertItem.run(catDesserts, 'Molten Lava Cake', 'Warm chocolate cake with a gooey center, served with vanilla ice cream', 680, 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=600&q=80', 1, 1, 15);
-  insertItem.run(catDrinks, 'Mint Margarita', 'Chilled fresh mint, lime, and sparkling soda slush', 350, 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&q=80', 1, 0, 5);
+  insertItem.run(catMazeh, 'Kashk e Bademjoon', 'Charcoal-smoked aubergine with whey, crispy shallots, walnuts, and mint oil', 9.5, 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=600&q=80', 1, 1, 10);
+  insertItem.run(catMazeh, 'Mirza Ghasemi', 'Smoked aubergine dip with roasted tomatoes, garlic, and poached egg', 9.0, 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80', 1, 1, 10);
+  insertItem.run(catMazeh, 'Mast o Khiar', 'Strained yogurt with cucumber, dried rose petals, and wild mint', 6.5, 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80', 1, 0, 5);
+  insertItem.run(catMazeh, 'Taftoon Flatbread', 'Freshly baked tandoor sourdough flatbread brushed with sesame', 4.0, 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80', 1, 0, 6);
+  insertItem.run(catKababs, 'Koobideh Kabab', 'Hand-minced lamb shoulder and onion skewers grilled over charcoal with sumac', 18.5, 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80', 1, 1, 18);
+  insertItem.run(catKababs, 'Jujeh Kabab', 'Corn-fed chicken marinated in saffron, lemon, and yogurt over open fire', 17.5, 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&q=80', 1, 1, 18);
+  insertItem.run(catKababs, 'Chenjeh Kabab', 'Prime marinated lamb rump skewers with charred tomato and green chili', 22.0, 'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80', 1, 1, 20);
+  insertItem.run(catKhoresht, 'Ghormeh Sabzi', 'Slow-cooked herb stew with kidney beans, dried lime, and tender lamb', 19.0, 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=600&q=80', 1, 1, 20);
+  insertItem.run(catSides, 'Chelow Saffron Rice & Tahdig', 'Steamed basmati rice with saffron and crispy golden buttered crust', 7.5, 'https://images.unsplash.com/photo-1516714435131-44d6b64dc6a2?w=600&q=80', 1, 1, 12);
+  insertItem.run(catSides, 'Salad Shirazi', 'Finely diced cucumber, tomato, red onion, fresh mint, and verjuice dressing', 6.0, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80', 1, 0, 6);
+  insertItem.run(catDesserts, 'Baklava Ice Cream Sandwich', 'Pistachio and cardamom ice cream between crisp honeyed baklava pastry', 8.5, 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&q=80', 1, 1, 8);
+  insertItem.run(catDrinks, 'Preserved Lemon Margarita', 'Tequila, house-preserved Persian lemon, agave, and sumac salt rim', 12.5, 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&q=80', 1, 0, 5);
 
   // 5. Tables
   const insertTable = db.prepare('INSERT INTO tables (table_number, capacity, status, location) VALUES (?, ?, ?, ?)');
@@ -183,8 +185,8 @@ function seedData() {
     INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, unit_price, total_price)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
-  insertOrderItem.run(orderRes.lastInsertRowid, 3, 'Chicken Karahi (Half)', 1, 1450, 1450);
-  insertOrderItem.run(orderRes.lastInsertRowid, 1, 'Crispy Dynamite Prawns', 1, 950, 950);
+  insertOrderItem.run(orderRes.lastInsertRowid, 5, 'Koobideh Kabab', 1, 18.5, 18.5);
+  insertOrderItem.run(orderRes.lastInsertRowid, 1, 'Kashk e Bademjoon', 1, 9.5, 9.5);
 }
 
 module.exports = { db, initDb };
