@@ -1,15 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import {
   ShoppingCart, UtensilsCrossed, Calendar, Search, ShieldCheck,
-  Plus, Minus, Trash2, X, CheckCircle2, Clock, Package, Settings,
-  LogOut, LayoutDashboard, ChefHat, Table as TableIcon, Printer
+  Plus, Minus, X, CheckCircle2, Package, Settings,
+  LogOut, LayoutDashboard, ChefHat, Table as TableIcon, Printer, MapPin, Clock, ArrowRight
 } from 'lucide-react';
 
 const API_BASE = '/api';
 
+const LOCATIONS = [
+  {
+    id: 'soho',
+    name: 'Soho',
+    tagline: 'The original hole-in-the-wall kababi',
+    description: 'Intimate counter seating and open-fire mangal grills inspired by the bustling backstreet kababis of Tehran. Designed for sharing mazeh and smoky charcoal skewers elbow-to-elbow.',
+    address: '27 Romilly St, Soho, W1D 5AL',
+    hours: 'Mon–Sun: 12:00 PM – 11:00 PM',
+    award: 'Michelin Bib Gourmand',
+    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&q=85'
+  },
+  {
+    id: 'borough',
+    name: 'Borough',
+    tagline: 'A Qajari-inspired Persian townhouse',
+    description: 'Set across two floors near Borough Market, echoing the rustic townhouses of the Alborz mountain foothills with clay walls, hand-woven textiles, and an open tandoor.',
+    address: '1 Bedale St, London SE1 9AL',
+    hours: 'Mon–Sun: 12:00 PM – 11:30 PM',
+    award: 'Michelin Bib Gourmand',
+    image: 'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1200&q=85'
+  },
+  {
+    id: 'mayfair',
+    name: 'Mayfair',
+    tagline: 'A family villa on the Caspian Coast',
+    description: 'Inspired by warm summer villas along the Caspian Sea, featuring lush courtyard greenery, a private downstairs dining room, and celebratory sharing feasts.',
+    address: '80 Duke St, Mayfair, W1K 6JG',
+    hours: 'Tue–Sun: 12:00 PM – 11:30 PM',
+    award: 'Private Dining & Bar',
+    image: 'https://images.unsplash.com/photo-1544148103-0773bf10d330?w=1200&q=85'
+  },
+  {
+    id: 'uae',
+    name: 'Dubai & Sharjah',
+    tagline: 'Middle Eastern warmth meets Tehran soul',
+    description: 'Bringing our signature charcoal-grilled koobideh, freshly baked taftoon bread, and saffron-infused stews to the heart of the Emirates.',
+    address: 'Dar Wasl Mall, Al Wasl Rd, Dubai',
+    hours: 'Daily: 12:00 PM – 12:00 AM',
+    award: 'International Flagship',
+    image: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&q=85'
+  }
+];
+
 export default function App() {
   const [view, setView] = useState('menu'); // 'menu' | 'reserve' | 'track' | 'admin'
-  const [settings, setSettings] = useState({ restaurant_name: '', restaurant_logo: '', currency_symbol: 'Rs.', tax_rate: '0.08', delivery_fee: '150' });
+  const [activeLoc, setActiveLoc] = useState(LOCATIONS[0]);
+  const [settings, setSettings] = useState({ restaurant_name: 'Majdolin', restaurant_logo: '/logo.jpg', currency_symbol: 'Rs.', tax_rate: '0.08', delivery_fee: '150' });
   const [categories, setCategories] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [tables, setTables] = useState([]);
@@ -273,6 +317,13 @@ export default function App() {
     }, 100);
   }
 
+  function scrollToSection(id) {
+    setView('menu');
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }, 50);
+  }
+
   const filteredMenu = menuItems.filter(item => {
     const matchesCat = selectedCategory === 'all' || String(item.category_id) === String(selectedCategory);
     const matchesSearch = !searchQuery || item.name.toLowerCase().includes(searchQuery.toLowerCase()) || (item.description || '').toLowerCase().includes(searchQuery.toLowerCase());
@@ -280,130 +331,262 @@ export default function App() {
   });
 
   const sym = settings.currency_symbol || 'Rs.';
+  const brandTitle = settings.restaurant_name || 'Majdolin';
 
   return (
     <div>
-      {/* Navbar */}
+      {/* Minimalist Sticky Navbar */}
       <header className="navbar">
         <div className="container navbar-inner">
           <div className="brand-slot" onClick={() => setView('menu')} style={{ cursor: 'pointer' }}>
             {settings.restaurant_logo ? (
-              <img src={settings.restaurant_logo} alt="Logo" className="brand-logo-img" />
+              <img src={settings.restaurant_logo} alt={brandTitle} className="brand-logo-img" />
             ) : (
               <div className="logo-placeholder">LOGO</div>
             )}
-            <span className={`brand-name ${!settings.restaurant_name ? 'empty' : ''}`}>
-              {settings.restaurant_name || 'Restaurant Name (Set in Admin)'}
-            </span>
+            <span className="brand-name">{brandTitle}</span>
           </div>
 
           <nav className="nav-links">
-            <button className={`nav-btn ${view === 'menu' ? 'active' : ''}`} onClick={() => setView('menu')}>
-              <UtensilsCrossed size={17} /> Menu
-            </button>
-            <button className={`nav-btn ${view === 'reserve' ? 'active' : ''}`} onClick={() => setView('reserve')}>
-              <Calendar size={17} /> Book Table
-            </button>
-            <button className={`nav-btn ${view === 'track' ? 'active' : ''}`} onClick={() => setView('track')}>
-              <Package size={17} /> Track Order
-            </button>
-            <button className={`nav-btn ${view === 'admin' ? 'active' : ''}`} onClick={() => setView('admin')}>
-              <ShieldCheck size={17} /> Admin
-            </button>
+            <button className="nav-btn" onClick={() => scrollToSection('locations')}>Locations</button>
+            <button className="nav-btn" onClick={() => scrollToSection('story')}>Our Story</button>
+            <button className={`nav-btn ${view === 'menu' ? 'active' : ''}`} onClick={() => scrollToSection('menus')}>Menus</button>
+            <button className="nav-btn" onClick={() => scrollToSection('private-dining')}>Private Dining</button>
+            <button className={`nav-btn ${view === 'reserve' ? 'active' : ''}`} onClick={() => setView('reserve')}>Book</button>
+            <button className={`nav-btn ${view === 'track' ? 'active' : ''}`} onClick={() => setView('track')}>Track</button>
+            <button className={`nav-btn ${view === 'admin' ? 'active' : ''}`} onClick={() => setView('admin')}>Admin</button>
           </nav>
 
           <button className="cart-btn" onClick={() => { setPlacedOrder(null); setCartOpen(true); }}>
-            <ShoppingCart size={18} />
-            <span>Cart ({cart.reduce((s, i) => s + i.quantity, 0)})</span>
+            <ShoppingCart size={16} />
+            <span>Order ({cart.reduce((s, i) => s + i.quantity, 0)})</span>
           </button>
         </div>
       </header>
 
-      {/* MENU VIEW */}
+      {/* MAIN HOMEPAGE (BERENJAK FULL REPLICATION) */}
       {view === 'menu' && (
         <>
-          <section className="hero">
+          {/* 1. Full-Bleed Editorial Hero */}
+          <section className="hero-editorial">
+            <div className="hero-bg" />
             <div className="container">
-              <div className="hero-content">
-                <h1>Freshly Prepared, Served With Care</h1>
-                <p>Explore our curated menu for dine-in, takeaway, or doorstep delivery. Reserve your table or order online in seconds.</p>
+              <div className="hero-inner">
+                <span className="hero-eyebrow">Charcoal Kababi &amp; Persian Kitchen</span>
+                <h1>Around the sofreh, cooked over open charcoal.</h1>
+                <p>
+                  Inspired by the bustling hole-in-the-wall kababis of Tehran and warm family townhouses—serving hand-minced koobideh, smoky mazeh, and freshly baked bread meant to be shared elbow-to-elbow.
+                </p>
                 <div className="hero-actions">
                   <button className="btn btn-primary" onClick={() => setView('reserve')}>
-                    <Calendar size={18} /> Reserve a Table
+                    <Calendar size={16} /> Book a Table
                   </button>
-                  <button className="btn btn-outline" style={{ background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.25)' }} onClick={() => setView('track')}>
-                    Track Your Order
+                  <button className="btn btn-outline-light" onClick={() => scrollToSection('menus')}>
+                    Explore Menus <ArrowRight size={16} />
                   </button>
+                </div>
+              </div>
+            </div>
+            <div className="scroll-cue">Scroll down to explore</div>
+          </section>
+
+          {/* 2. Locations Showcase Module */}
+          <section id="locations" className="section section-dark">
+            <div className="container">
+              <span className="section-eyebrow">Our Houses</span>
+              <h2 className="section-title">Locations &amp; Atmospheres</h2>
+
+              <div className="location-tabs">
+                {LOCATIONS.map(loc => (
+                  <button
+                    key={loc.id}
+                    className={`loc-tab ${activeLoc.id === loc.id ? 'active' : ''}`}
+                    onClick={() => setActiveLoc(loc)}
+                  >
+                    {loc.name}
+                  </button>
+                ))}
+              </div>
+
+              <div className="location-showcase">
+                <img src={activeLoc.image} alt={activeLoc.name} className="location-img" />
+                <div>
+                  <span className="section-eyebrow">{activeLoc.award}</span>
+                  <h3 style={{ fontSize: '2.4rem', marginBottom: '10px', color: '#faf7f2' }}>{activeLoc.name} — <em>{activeLoc.tagline}</em></h3>
+                  <p style={{ color: 'rgba(250,247,242,0.78)', fontSize: '1rem' }}>{activeLoc.description}</p>
+
+                  <div className="location-meta">
+                    <div>
+                      <small><MapPin size={12} style={{ display: 'inline', marginRight: 4 }} />Address</small>
+                      <span>{activeLoc.address}</span>
+                    </div>
+                    <div>
+                      <small><Clock size={12} style={{ display: 'inline', marginRight: 4 }} />Hours</small>
+                      <span>{activeLoc.hours}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => {
+                        setResForm(prev => ({ ...prev, notes: `Preferred Location: ${activeLoc.name}` }));
+                        setView('reserve');
+                      }}
+                    >
+                      Book {activeLoc.name}
+                    </button>
+                    <button className="btn btn-outline-light" onClick={() => scrollToSection('menus')}>
+                      View Menu
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          <main className="container">
-            <div className="menu-controls">
-              <div className="category-pills">
-                <button className={`pill ${selectedCategory === 'all' ? 'active' : ''}`} onClick={() => setSelectedCategory('all')}>
-                  All Items
-                </button>
-                {categories.map(cat => (
-                  <button key={cat.id} className={`pill ${String(selectedCategory) === String(cat.id) ? 'active' : ''}`} onClick={() => setSelectedCategory(cat.id)}>
-                    {cat.name}
+          {/* 3. The Brand Story / Ethos */}
+          <section id="story" className="section section-sand">
+            <div className="container">
+              <div className="story-grid">
+                <div>
+                  <span className="section-eyebrow">The Story</span>
+                  <h2 className="section-title">Family recipes, open fire &amp; timeless hospitality.</h2>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '16px', fontSize: '1.02rem' }}>
+                    Born from childhood memories of family gatherings, glowing charcoal braziers, and the aroma of saffron and charred tomato—our kitchen reimagines traditional Persian comfort food through a modern lens.
+                  </p>
+                  <p style={{ color: 'var(--text-muted)', marginBottom: '26px', fontSize: '1.02rem' }}>
+                    Every dish is prepared to be placed at the centre of the <em>sofreh</em>: smoky Kashk e Bademjoon, crispy tahdig, hand-skewered kababs, and slow-simmered khoresht served with warm tandoor-baked flatbreads.
+                  </p>
+                  <button className="btn btn-outline" onClick={() => setView('reserve')}>
+                    Reserve Your Sofreh
                   </button>
-                ))}
-              </div>
-
-              <div className="search-box">
-                <Search size={17} />
-                <input
-                  type="text"
-                  placeholder="Search dishes..."
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                </div>
+                <img
+                  src="https://images.unsplash.com/photo-1544025162-d76694265947?w=1200&q=85"
+                  alt="Charcoal grilled dishes"
+                  className="story-img"
                 />
               </div>
             </div>
+          </section>
 
-            <div className="menu-grid">
-              {filteredMenu.map(item => (
-                <div className="card" key={item.id}>
-                  <img
-                    src={item.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80'}
-                    alt={item.name}
-                    className="menu-card-img"
+          {/* 4. Interactive Menus (Connected to SQLite Backend) */}
+          <section id="menus" className="section">
+            <div className="container">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
+                <div>
+                  <span className="section-eyebrow">À La Carte &amp; Feasts</span>
+                  <h2 className="section-title" style={{ marginBottom: 0 }}>Our Kitchen Menu</h2>
+                </div>
+                <div className="search-box">
+                  <Search size={16} />
+                  <input
+                    type="text"
+                    placeholder="Search dishes, kababs, mazeh..."
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
                   />
-                  <div className="menu-card-body">
-                    <div className="menu-card-header">
-                      <h3 className="menu-card-title">{item.name}</h3>
-                      <span className="menu-card-price">{sym} {item.price}</span>
-                    </div>
-                    <p className="menu-card-desc">{item.description}</p>
-                    <div className="menu-card-footer">
-                      <span className={`badge ${item.is_available ? 'badge-success' : 'badge-danger'}`}>
-                        {item.is_available ? `~${item.prep_time_mins} mins` : 'Sold Out'}
-                      </span>
-                      <button
-                        className="btn btn-primary btn-sm"
-                        disabled={!item.is_available}
-                        onClick={() => addToCart(item)}
-                      >
-                        <Plus size={15} /> Add
-                      </button>
+                </div>
+              </div>
+
+              <div className="menu-controls">
+                <div className="category-pills">
+                  <button className={`pill ${selectedCategory === 'all' ? 'active' : ''}`} onClick={() => setSelectedCategory('all')}>
+                    All Dishes
+                  </button>
+                  {categories.map(cat => (
+                    <button key={cat.id} className={`pill ${String(selectedCategory) === String(cat.id) ? 'active' : ''}`} onClick={() => setSelectedCategory(cat.id)}>
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="menu-grid">
+                {filteredMenu.map(item => (
+                  <div className="card" key={item.id}>
+                    <img
+                      src={item.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80'}
+                      alt={item.name}
+                      className="menu-card-img"
+                    />
+                    <div className="menu-card-body">
+                      <div className="menu-card-header">
+                        <h3 className="menu-card-title">{item.name}</h3>
+                        <span className="menu-card-price">{sym} {item.price}</span>
+                      </div>
+                      <p className="menu-card-desc">{item.description}</p>
+                      <div className="menu-card-footer">
+                        <span className={`badge ${item.is_available ? 'badge-success' : 'badge-danger'}`}>
+                          {item.is_available ? `~${item.prep_time_mins} mins` : 'Sold Out'}
+                        </span>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          disabled={!item.is_available}
+                          onClick={() => addToCart(item)}
+                        >
+                          <Plus size={14} /> Add to Order
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </main>
+          </section>
+
+          {/* 5. Private Dining & Group Feasts */}
+          <section id="private-dining" className="section section-dark">
+            <div className="container">
+              <span className="section-eyebrow">Groups &amp; Celebrations</span>
+              <h2 className="section-title">Private Dining &amp; Feasts</h2>
+              <p style={{ color: 'rgba(250,247,242,0.75)', maxWidth: '640px' }}>
+                From intimate downstairs dining rooms for 8 guests to grand celebratory group feasts, our team curates bespoke sharing menus for every occasion.
+              </p>
+
+              <div className="private-grid">
+                <div className="private-card">
+                  <h3>The Downstairs Room</h3>
+                  <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
+                    Seats up to 8 guests in complete privacy with dedicated service, curated set feasts, and bespoke hospitality.
+                  </p>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 8, notes: 'Private Downstairs Room Enquiry' })); setView('reserve'); }}>
+                    Enquire Now
+                  </button>
+                </div>
+                <div className="private-card">
+                  <h3>Upstairs Semi-Private</h3>
+                  <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
+                    Accommodates up to 14 guests overlooking the kitchen energy, ideal for birthdays and corporate dinners.
+                  </p>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 14, notes: 'Upstairs Semi-Private Enquiry' })); setView('reserve'); }}>
+                    Enquire Now
+                  </button>
+                </div>
+                <div className="private-card">
+                  <h3>Group Set Feasts</h3>
+                  <p style={{ color: 'rgba(250,247,242,0.72)', marginBottom: '18px', fontSize: '0.94rem' }}>
+                    Abundant platters of mazeh, charcoal kababs, saffron rice, and Persian sweets designed for large tables.
+                  </p>
+                  <button className="btn btn-outline-light btn-sm" onClick={() => { setResForm(p => ({ ...p, party_size: 6, notes: 'Group Set Feast' })); setView('reserve'); }}>
+                    Book Group Table
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
         </>
       )}
 
       {/* RESERVATION VIEW */}
       {view === 'reserve' && (
-        <main className="container" style={{ padding: '40px 20px', maxWidth: '600px' }}>
-          <div className="card" style={{ padding: '28px' }}>
-            <h2 style={{ marginBottom: '8px' }}>Book a Table</h2>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '0.92rem' }}>
-              Reserve your spot in advance. Our team will confirm your table shortly.
+        <main className="container" style={{ padding: '56px 20px', maxWidth: '620px' }}>
+          <div className="card" style={{ padding: '32px' }}>
+            <span className="section-eyebrow">Reservations</span>
+            <h2 style={{ fontSize: '2.2rem', marginBottom: '8px' }}>Book a Table</h2>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '22px', fontSize: '0.92rem' }}>
+              Reserve your sofreh in advance. Our team will confirm your table shortly.
             </p>
             {resSuccess ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
@@ -445,7 +628,7 @@ export default function App() {
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Special Requests</label>
+                  <label>Location / Special Requests</label>
                   <textarea className="form-control" rows="2" value={resForm.notes} onChange={e => setResForm({ ...resForm, notes: e.target.value })} />
                 </div>
                 <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Confirm Reservation</button>
@@ -457,9 +640,10 @@ export default function App() {
 
       {/* TRACK ORDER VIEW */}
       {view === 'track' && (
-        <main className="container" style={{ padding: '40px 20px', maxWidth: '600px' }}>
-          <div className="card" style={{ padding: '28px' }}>
-            <h2 style={{ marginBottom: '8px' }}>Track Your Order</h2>
+        <main className="container" style={{ padding: '56px 20px', maxWidth: '600px' }}>
+          <div className="card" style={{ padding: '32px' }}>
+            <span className="section-eyebrow">Live Kitchen Status</span>
+            <h2 style={{ fontSize: '2.2rem', marginBottom: '8px' }}>Track Your Order</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '20px', fontSize: '0.92rem' }}>
               Enter your order number (e.g. ORD-1001) to check live kitchen status.
             </p>
@@ -484,7 +668,7 @@ export default function App() {
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
                   Customer: {trackedOrder.customer_name} • Type: {trackedOrder.order_type.replace('_', ' ')}
                 </p>
-                <div style={{ background: 'var(--surface-alt)', padding: '12px', borderRadius: '8px' }}>
+                <div style={{ background: 'var(--surface-alt)', padding: '14px', borderRadius: '4px' }}>
                   {trackedOrder.items.map(i => (
                     <div key={i.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem', marginBottom: '4px' }}>
                       <span>{i.quantity}x {i.item_name}</span>
@@ -504,10 +688,10 @@ export default function App() {
 
       {/* ADMIN VIEW */}
       {view === 'admin' && (
-        <main className="container" style={{ padding: '32px 20px' }}>
+        <main className="container" style={{ padding: '40px 20px' }}>
           {!token ? (
             <div className="card" style={{ maxWidth: '420px', margin: '40px auto', padding: '28px' }}>
-              <h2 style={{ marginBottom: '8px' }}>Admin / Staff Login</h2>
+              <h2 style={{ fontSize: '1.9rem', marginBottom: '8px' }}>Admin / Staff Login</h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '18px' }}>
                 Demo Admin: <code>admin@restaurant.local</code> / <code>admin123</code>
               </p>
@@ -528,7 +712,7 @@ export default function App() {
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                 <div>
-                  <h2>Management Portal</h2>
+                  <h2 style={{ fontSize: '2.1rem' }}>Management Portal</h2>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Signed in as {user?.name} ({user?.role})</p>
                 </div>
                 <button className="btn btn-outline btn-sm" onClick={handleLogout}>
@@ -678,7 +862,7 @@ export default function App() {
                                 className={`btn btn-sm ${item.is_available ? 'btn-outline' : 'btn-primary'}`}
                                 onClick={() => toggleItemAvailability(item)}
                               >
-                                {item.is_available ? 'Available (Click to Disable)' : 'Sold Out (Click to Enable)'}
+                                {item.is_available ? 'Available' : 'Sold Out'}
                               </button>
                             </td>
                           </tr>
@@ -696,7 +880,8 @@ export default function App() {
                       <tr>
                         <th>Guest</th>
                         <th>Party</th>
-                        <th>Date & Time</th>
+                        <th>Date &amp; Time</th>
+                        <th>Notes</th>
                         <th>Status</th>
                         <th>Action</th>
                       </tr>
@@ -707,6 +892,7 @@ export default function App() {
                           <td><strong>{r.customer_name}</strong><br /><small>{r.customer_phone}</small></td>
                           <td>{r.party_size} guests</td>
                           <td>{r.reservation_date} at {r.reservation_time}</td>
+                          <td><small>{r.notes || '—'}</small></td>
                           <td><span className="badge badge-warning">{r.status}</span></td>
                           <td>
                             <select
@@ -735,11 +921,11 @@ export default function App() {
                   <form onSubmit={handleSaveSettings}>
                     <div className="form-group">
                       <label>Restaurant Name</label>
-                      <input className="form-control" placeholder="Leave blank or enter name..." value={settingsForm.restaurant_name || ''} onChange={e => setSettingsForm({ ...settingsForm, restaurant_name: e.target.value })} />
+                      <input className="form-control" value={settingsForm.restaurant_name || ''} onChange={e => setSettingsForm({ ...settingsForm, restaurant_name: e.target.value })} />
                     </div>
                     <div className="form-group">
                       <label>Logo Image URL</label>
-                      <input className="form-control" placeholder="https://..." value={settingsForm.restaurant_logo || ''} onChange={e => setSettingsForm({ ...settingsForm, restaurant_logo: e.target.value })} />
+                      <input className="form-control" value={settingsForm.restaurant_logo || ''} onChange={e => setSettingsForm({ ...settingsForm, restaurant_logo: e.target.value })} />
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                       <div className="form-group">
@@ -760,13 +946,59 @@ export default function App() {
         </main>
       )}
 
+      {/* COMPREHENSIVE FOOTER (Berenjak Style) */}
+      <footer className="footer">
+        <div className="container">
+          <div className="footer-grid">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                {settings.restaurant_logo && <img src={settings.restaurant_logo} alt={brandTitle} className="brand-logo-img" />}
+                <span className="brand-name">{brandTitle}</span>
+              </div>
+              <p style={{ fontSize: '0.88rem', lineHeight: 1.7 }}>
+                Charcoal-grilled kababs, traditional mazeh, and warm Persian hospitality around the sofreh.
+              </p>
+            </div>
+
+            <div>
+              <h4>Locations</h4>
+              {LOCATIONS.map(l => (
+                <button key={l.id} className="footer-link" onClick={() => { setActiveLoc(l); scrollToSection('locations'); }}>
+                  {l.name}
+                </button>
+              ))}
+            </div>
+
+            <div>
+              <h4>Explore</h4>
+              <button className="footer-link" onClick={() => scrollToSection('menus')}>Menus</button>
+              <button className="footer-link" onClick={() => scrollToSection('story')}>Our Story</button>
+              <button className="footer-link" onClick={() => scrollToSection('private-dining')}>Private Dining</button>
+              <button className="footer-link" onClick={() => setView('reserve')}>Book a Table</button>
+            </div>
+
+            <div>
+              <h4>Guests &amp; Staff</h4>
+              <button className="footer-link" onClick={() => setView('track')}>Track Your Order</button>
+              <button className="footer-link" onClick={() => { setPlacedOrder(null); setCartOpen(true); }}>Your Order Cart</button>
+              <button className="footer-link" onClick={() => setView('admin')}>Staff &amp; Admin Portal</button>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} {brandTitle}. All rights reserved.</span>
+            <span>Open Daily: 12:00 PM – 11:30 PM</span>
+          </div>
+        </div>
+      </footer>
+
       {/* CART DRAWER */}
       {cartOpen && (
         <div className="overlay" onClick={() => setCartOpen(false)}>
           <div className="drawer" onClick={e => e.stopPropagation()}>
             <div className="drawer-header">
-              <h3>Your Order</h3>
-              <button className="nav-btn" onClick={() => setCartOpen(false)}><X size={20} /></button>
+              <h3 style={{ fontSize: '1.6rem' }}>Your Order</h3>
+              <button className="nav-btn" style={{ color: 'var(--text)' }} onClick={() => setCartOpen(false)}><X size={20} /></button>
             </div>
 
             <div className="drawer-body">
@@ -876,7 +1108,7 @@ export default function App() {
       {slipOrder && (
         <div className="printable-slip">
           <div style={{ textAlign: 'center', borderBottom: '1px dashed #000', paddingBottom: '8px', marginBottom: '8px' }}>
-            <h2 style={{ fontSize: '16px', margin: 0 }}>{settings.restaurant_name || 'RESTAURANT RECEIPT'}</h2>
+            <h2 style={{ fontSize: '16px', margin: 0 }}>{brandTitle.toUpperCase()}</h2>
             <div style={{ fontSize: '11px', marginTop: '4px' }}>Order #: {slipOrder.order_number}</div>
             <div style={{ fontSize: '11px' }}>{new Date(slipOrder.created_at || Date.now()).toLocaleString()}</div>
           </div>
